@@ -83,8 +83,7 @@ Add in your application:
 
 ```python
 import c2casgiutils
-from c2casgiutils import broadcast
-from c2casgiutils import config
+from c2casgiutils import broadcast, config, headers
 from prometheus_client import start_http_server
 from prometheus_fastapi_instrumentator import Instrumentator
 from contextlib import asynccontextmanager

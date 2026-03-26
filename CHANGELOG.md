@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **SiUnit and SiUnitInt types**: Added `SiUnit` (`float`) and `SiUnitInt` (`int`) types that parse a number followed by an SI prefix, e.g. `10M`, `1.5G`, `500MiB`, `5cm`. All the SI decimal prefixes are supported, from `Q` (quetta, 10³⁰) to `q` (quecto, 10⁻³⁰), as well as the binary IEC prefixes (`Ki`, `Mi`, `Gi`, `Ti`, `Pi`, `Ei`, `Zi`, `Yi`) with a base of 1024. The prefixes are case sensitive (`10M` is mega, `10m` is milli), `K` is accepted as an alias of `k` and a trailing unit letter is ignored (`1KiB`, `2Go`). The parsing is done with exact arithmetic, so `SiUnitInt` does not lose precision on very large values (`1Q` gives exactly `10**30`).
 - **Path type**: Added a `Path` type that is validated into an `anyio.Path` instead of a `pathlib.Path`, so that the file system accesses done with the value are asynchronous. It accepts a string or any `os.PathLike` and is serialized back to a string.
 - **Configuration types documentation**: Added a `Configuration types` section in the README describing `Duration`, `SiUnit`, `SiUnitInt`, `Path`, `StringList`, `IntList` and `FloatList`.
+- **Headers**: Added `HTTPSRedirectMiddleware` that redirects HTTP to HTTPS while bypassing requests from `localhost` (matching `^localhost(:\d+)?$`), allowing Kubernetes liveness/readiness probes to work over plain HTTP.
 
 ### Changed
 

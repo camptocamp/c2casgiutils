@@ -9,16 +9,17 @@ from typing import Literal, TypedDict
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel
-from starlette.datastructures import MutableHeaders
+from starlette.datastructures import URL, MutableHeaders
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
-from starlette.responses import Response
+from starlette.responses import RedirectResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 _LOGGER = logging.getLogger(__name__)
 
 # Content type matcher
 _HTML_CONTENT_TYPE_MATCH = r"^text/html(?:;|$)"
+_LOCALHOST_NETLOC_RE = re.compile(r"^localhost(:\d+)?$")
 
 Header = str | list[str] | dict[str, str] | dict[str, list[str]] | None
 
@@ -388,6 +389,35 @@ DEFAULT_HEADERS_CONFIG: dict[str, HeaderMatcher] = {
         },
     },
 }
+
+
+class HTTPSRedirectMiddleware:
+    r"""
+    Middleware that redirects HTTP requests to HTTPS and WebSocket requests to WSS.
+
+    Requests from ``localhost`` (matching ``^localhost(:\d+)?$``) are passed through
+    without a redirect so that Kubernetes liveness/readiness probes sent over plain HTTP
+    continue to work even when HTTPS enforcement is enabled.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        """Initialize the middleware."""
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """Handle ASGI requests, redirecting HTTP to HTTPS and WS to WSS unless the host is localhost."""
+        if scope["type"] in ("http", "websocket"):
+            url = URL(scope=scope)
+            if not _LOCALHOST_NETLOC_RE.match(url.netloc):
+                # Map schemes: http -> https, ws -> wss
+                scheme_map = {"http": "https", "ws": "wss"}
+                new_scheme = scheme_map.get(url.scheme)
+                if new_scheme:
+                    redirect_url = url.replace(scheme=new_scheme)
+                    response = RedirectResponse(url=str(redirect_url), status_code=307)
+                    await response(scope, receive, send)
+                    return
+        await self.app(scope, receive, send)
 
 
 class ArmorHeaderMiddleware(BaseHTTPMiddleware):
