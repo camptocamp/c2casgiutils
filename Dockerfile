@@ -49,3 +49,6 @@ RUN --mount=type=cache,target=/root/.cache \
 RUN --mount=type=cache,target=/root/.cache \
     --mount=type=bind,from=poetry,source=/tmp,target=/poetry \
     cp /poetry/requirements.txt .
+
+# Run as the www-data user instead of root (Trivy DS-0002)
+USER www-data
