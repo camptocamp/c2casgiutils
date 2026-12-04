@@ -685,7 +685,7 @@ Attach stack trace to all messages
 
 *Optional*, default value: `None`
 
-Fine-grained control over the data collected by Sentry, as a JSON object, e.g. '{"frame_context_lines": 0}' to disable the source context, or '{"stack_frame_variables": false}' to not include the local variables. This replaces the `send_default_pii`, `event_scrubber`, `include_source_context` and `include_local_variables` options removed in the Sentry SDK 3.x.
+Fine-grained control over the data collected by Sentry, e.g. `C2C__SENTRY__DATA_COLLECTION__FRAME_CONTEXT_LINES=0` (or the JSON '{"frame_context_lines": 0}') to disable the source context, or {"stack_frame_variables": false} to not include the local variables. This replaces the `send_default_pii`, `event_scrubber`, `include_source_context` and `include_local_variables` options removed in the Sentry SDK 3.x.
 
 ### `C2C__SENTRY__ADD_FULL_STACK`
 

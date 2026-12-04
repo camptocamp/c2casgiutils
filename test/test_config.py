@@ -288,8 +288,20 @@ def test_sentry_data_collection_from_environment(clean_env, monkeypatch):
         '{"frame_context_lines": 0, "stack_frame_variables": {"mode": "denylist", "terms": ["password"]}}',
     )
     settings = Settings()
-    assert settings.sentry.data_collection == {
+    options = _sentry_init_options(settings)
+    assert options["data_collection"] == {
         "frame_context_lines": 0,
         "stack_frame_variables": {"mode": "denylist", "terms": ["password"]},
     }
-    sentry_sdk.init(**_sentry_init_options(settings))
+    sentry_sdk.init(**options)
+
+
+def test_sentry_data_collection_from_nested_environment(clean_env, monkeypatch):
+    """The data_collection setting can also be configured with nested environment variables."""
+    sentry_sdk = pytest.importorskip("sentry_sdk")
+    monkeypatch.setenv("C2C__SENTRY__DATA_COLLECTION__FRAME_CONTEXT_LINES", "0")
+    monkeypatch.setenv("C2C__SENTRY__DATA_COLLECTION__STACK_FRAME_VARIABLES", "false")
+    settings = Settings()
+    options = _sentry_init_options(settings)
+    assert options["data_collection"] == {"frame_context_lines": 0, "stack_frame_variables": False}
+    sentry_sdk.init(**options)

@@ -5,10 +5,18 @@ import os
 import re
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Any, Literal, NotRequired, TypedDict, cast
+from typing import Annotated, Any, Literal, cast
 
 import yaml
-from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 _LOGGER = logging.getLogger(__name__)
@@ -104,41 +112,62 @@ IntList = Annotated[list[int], NoDecode, BeforeValidator(parse_comma_separated_i
 FloatList = Annotated[list[float], NoDecode, BeforeValidator(parse_comma_separated_float_list)]
 
 
-class SentryKeyValueCollectionBehaviour(TypedDict):
+class SentryKeyValueCollectionBehaviour(BaseModel):
     """How a category of key/value data is collected by Sentry."""
 
-    mode: Literal["off", "denylist", "allowlist"]
-    terms: NotRequired[list[str]]
+    model_config = ConfigDict(extra="forbid")
+
+    mode: Annotated[
+        Literal["off", "denylist", "allowlist"],
+        Field(
+            description="Collect everything, only the denylist terms, only the allowlist terms, or nothing"
+        ),
+    ]
+    terms: Annotated[
+        list[str],
+        Field(description="Terms used to filter the keys in 'denylist' or 'allowlist' mode"),
+    ] = []
 
 
-class SentryHttpHeadersCollection(TypedDict, total=False):
+class SentryHttpHeadersCollection(BaseModel):
     """How the HTTP request headers are collected by Sentry."""
 
-    request: SentryKeyValueCollectionBehaviour
+    model_config = ConfigDict(extra="forbid")
+
+    request: Annotated[
+        SentryKeyValueCollectionBehaviour | None,
+        Field(description="How the HTTP request headers are collected"),
+    ] = None
 
 
-class SentryGraphQLCollection(TypedDict, total=False):
+class SentryGraphQLCollection(BaseModel):
     """How the GraphQL data is collected by Sentry."""
 
-    document: bool
-    variables: bool
+    model_config = ConfigDict(extra="forbid")
+
+    document: Annotated[bool | None, Field(description="Collect the GraphQL documents")] = None
+    variables: Annotated[bool | None, Field(description="Collect the GraphQL variables")] = None
 
 
-class SentryGenAICollection(TypedDict, total=False):
+class SentryGenAICollection(BaseModel):
     """How the generative AI data is collected by Sentry."""
 
-    inputs: bool
-    outputs: bool
+    model_config = ConfigDict(extra="forbid")
+
+    inputs: Annotated[bool | None, Field(description="Collect the generative AI inputs")] = None
+    outputs: Annotated[bool | None, Field(description="Collect the generative AI outputs")] = None
 
 
-class SentryMCPCollection(TypedDict, total=False):
+class SentryMCPCollection(BaseModel):
     """How the MCP tool calls data is collected by Sentry."""
 
-    inputs: bool
-    outputs: bool
+    model_config = ConfigDict(extra="forbid")
+
+    inputs: Annotated[bool | None, Field(description="Collect the MCP tool call arguments")] = None
+    outputs: Annotated[bool | None, Field(description="Collect the MCP tool call results")] = None
 
 
-class SentryDataCollection(TypedDict, total=False):
+class SentryDataCollection(BaseModel):
     """
     Fine-grained control over the data collected by Sentry.
 
@@ -146,18 +175,66 @@ class SentryDataCollection(TypedDict, total=False):
     https://docs.sentry.io/platforms/python/configuration/options/#data_collection
     """
 
-    user_info: bool
-    cookies: SentryKeyValueCollectionBehaviour
-    http_headers: SentryHttpHeadersCollection
-    http_bodies: list[str]
-    url_query_params: SentryKeyValueCollectionBehaviour
-    graphql: SentryGraphQLCollection
-    gen_ai: SentryGenAICollection
-    mcp: SentryMCPCollection
-    database_query_data: bool
-    queues: bool
-    stack_frame_variables: bool | SentryKeyValueCollectionBehaviour
-    frame_context_lines: int
+    model_config = ConfigDict(extra="forbid")
+
+    user_info: Annotated[
+        bool | None,
+        Field(description="Collect the user information (id, username, email)"),
+    ] = None
+    cookies: Annotated[
+        SentryKeyValueCollectionBehaviour | None,
+        Field(description="How the cookies are collected"),
+    ] = None
+    http_headers: Annotated[
+        SentryHttpHeadersCollection | None,
+        Field(description="How the HTTP headers are collected"),
+    ] = None
+    http_bodies: Annotated[
+        list[str] | None,
+        Field(description="HTTP methods whose request bodies are collected, e.g. ['POST']"),
+    ] = None
+    url_query_params: Annotated[
+        SentryKeyValueCollectionBehaviour | None,
+        Field(description="How the URL query parameters are collected"),
+    ] = None
+    graphql: Annotated[
+        SentryGraphQLCollection | None,
+        Field(description="How the GraphQL data is collected"),
+    ] = None
+    gen_ai: Annotated[
+        SentryGenAICollection | None,
+        Field(description="How the generative AI data is collected"),
+    ] = None
+    mcp: Annotated[
+        SentryMCPCollection | None,
+        Field(description="How the MCP tool calls data is collected"),
+    ] = None
+    database_query_data: Annotated[
+        bool | None,
+        Field(description="Collect the database query parameters"),
+    ] = None
+    queues: Annotated[
+        bool | None,
+        Field(description="Collect the message bodies from the queues"),
+    ] = None
+    stack_frame_variables: Annotated[
+        bool | SentryKeyValueCollectionBehaviour | None,
+        Field(
+            description=(
+                "Collect the local variables in the stack frames, "
+                "replaces the removed include_local_variables option"
+            ),
+        ),
+    ] = None
+    frame_context_lines: Annotated[
+        int | None,
+        Field(
+            description=(
+                "Number of source code lines to include around the failing line, 0 disables the source "
+                "context, replaces the removed include_source_context option"
+            ),
+        ),
+    ] = None
 
 
 class Sentry(BaseModel):
@@ -180,9 +257,10 @@ class Sentry(BaseModel):
         SentryDataCollection | None,
         Field(
             description=(
-                "Fine-grained control over the data collected by Sentry, as a JSON object, e.g. "
-                "'{\"frame_context_lines\": 0}' to disable the source context, or "
-                "'{\"stack_frame_variables\": false}' to not include the local variables. "
+                "Fine-grained control over the data collected by Sentry, e.g. "
+                "`C2C__SENTRY__DATA_COLLECTION__FRAME_CONTEXT_LINES=0` (or the JSON "
+                "'{\"frame_context_lines\": 0}') to disable the source context, or "
+                '{"stack_frame_variables": false} to not include the local variables. '
                 "This replaces the `send_default_pii`, `event_scrubber`, `include_source_context` and "
                 "`include_local_variables` options removed in the Sentry SDK 3.x."
             ),
@@ -219,6 +297,13 @@ class Sentry(BaseModel):
             ),
         ),
     ] = {}
+
+    @field_serializer("data_collection")
+    def serialize_data_collection(self, value: SentryDataCollection | None) -> dict[str, Any] | None:
+        """Dump the data collection without the unset entries, because sentry_sdk treats None as disabling."""
+        if value is None:
+            return None
+        return value.model_dump(exclude_none=True)
 
     @model_validator(mode="after")
     def build_sentry_tags(self) -> "Sentry":
