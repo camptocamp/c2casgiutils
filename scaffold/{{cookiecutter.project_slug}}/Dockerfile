@@ -25,3 +25,6 @@ RUN --mount=type=cache,target=/root/.cache \
 CMD ["uvicorn", "{{cookiecutter.project_slug}}.main:app", "--host=0.0.0.0", "--port=8080", "--log-config=/app/logging.yaml"]
 
 EXPOSE 8080
+
+# Run as the www-data user instead of root (Trivy DS-0002)
+USER www-data
