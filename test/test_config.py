@@ -265,3 +265,31 @@ def test_parse_comma_separated_float_list():
     assert parse_comma_separated_float_list("1.5, 2.5, 3.5") == [1.5, 2.5, 3.5]
     assert parse_comma_separated_float_list(None) == []
     assert parse_comma_separated_float_list([1.5, 2.5, 3.5]) == [1.5, 2.5, 3.5]
+
+
+def _sentry_init_options(settings: Settings) -> dict:
+    """Build the sentry_sdk.init() kwargs like the applications do."""
+    return {k: v for k, v in settings.sentry.model_dump().items() if v is not None and k != "tags"}
+
+
+def test_sentry_default_settings_are_valid_sentry_sdk_options(clean_env):
+    """The default Sentry settings must only contain options supported by the installed Sentry SDK."""
+    sentry_sdk = pytest.importorskip("sentry_sdk")
+    settings = Settings()
+    assert settings.sentry.data_collection is None
+    sentry_sdk.init(**_sentry_init_options(settings))
+
+
+def test_sentry_data_collection_from_environment(clean_env, monkeypatch):
+    """The data_collection setting is parsed from a JSON environment variable and accepted by the SDK."""
+    sentry_sdk = pytest.importorskip("sentry_sdk")
+    monkeypatch.setenv(
+        "C2C__SENTRY__DATA_COLLECTION",
+        '{"frame_context_lines": 0, "stack_frame_variables": {"mode": "denylist", "terms": ["password"]}}',
+    )
+    settings = Settings()
+    assert settings.sentry.data_collection == {
+        "frame_context_lines": 0,
+        "stack_frame_variables": {"mode": "denylist", "terms": ["password"]},
+    }
+    sentry_sdk.init(**_sentry_init_options(settings))

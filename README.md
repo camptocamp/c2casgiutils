@@ -553,7 +553,12 @@ async def main_() -> None:
         _LOGGER.info(
             "Sentry is enabled with URL: %s", config.settings.sentry.dsn or os.environ.get("SENTRY_DSN")
         )
-        sentry_sdk.init(**config.settings.sentry.model_dump())
+        sentry_sdk.init(
+            **{k: v for k, v in config.settings.sentry.model_dump().items() if v is not None and k != "tags"}
+        )
+
+        for tag, value in config.settings.sentry.tags.items():
+            sentry_sdk.set_tag(tag, value)
 
     if c2casgiutils.config.settings.prometheus.port is not None:
         prometheus_client.start_http_server(c2casgiutils.config.settings.prometheus.port)
@@ -676,29 +681,11 @@ Maximum number of breadcrumbs to capture
 
 Attach stack trace to all messages
 
-### `C2C__SENTRY__SEND_DEFAULT_PII`
+### `C2C__SENTRY__DATA_COLLECTION`
 
 *Optional*, default value: `None`
 
-Send default PII
-
-### `C2C__SENTRY__EVENT_SCRUBBER`
-
-*Optional*, default value: `None`
-
-Event scrubber for sensitive information
-
-### `C2C__SENTRY__INCLUDE_SOURCE_CONTEXT`
-
-*Optional*, default value: `True`
-
-Include source context in events
-
-### `C2C__SENTRY__INCLUDE_LOCAL_VARIABLES`
-
-*Optional*, default value: `True`
-
-Include local variables in events
+Fine-grained control over the data collected by Sentry, as a JSON object, e.g. '{"frame_context_lines": 0}' to disable the source context, or '{"stack_frame_variables": false}' to not include the local variables. This replaces the `send_default_pii`, `event_scrubber`, `include_source_context` and `include_local_variables` options removed in the Sentry SDK 3.x.
 
 ### `C2C__SENTRY__ADD_FULL_STACK`
 

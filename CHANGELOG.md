@@ -17,6 +17,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **GitHub auth settings**: The `C2C__AUTH__GITHUB__ACCESS_TYPE` environment variable has been replaced by `C2C__AUTH__GITHUB__ACCESS_TYPE_READ_ONLY`, `C2C__AUTH__GITHUB__ACCESS_TYPE_READ_WRITE`, and `C2C__AUTH__GITHUB__ACCESS_TYPE_ADMIN`.
 - **Auth dependency ergonomics**: Added `require_read_only_access`, `require_read_write_access`, `require_admin_access`, `check_read_only_access`, `check_read_write_access`, and `check_admin_access` helpers with separate access levels.
 - **GitHub access types as enum**: `GitHubAccessType` is now a `StrEnum` (`pull`, `push`, `admin`) instead of a plain string.
+- **Sentry SDK 3 support**: The `sentry-sdk` dependency is now `>=3,<4`, and the published package metadata enforces this range so that incompatible Sentry SDK versions fail at install time instead of at runtime.
+
+### Removed
+
+- **Sentry options removed in Sentry SDK 3**: The `C2C__SENTRY__SEND_DEFAULT_PII`, `C2C__SENTRY__EVENT_SCRUBBER`, `C2C__SENTRY__INCLUDE_SOURCE_CONTEXT` and `C2C__SENTRY__INCLUDE_LOCAL_VARIABLES` settings have been removed, following the removal of the corresponding `sentry_sdk.init()` options in Sentry SDK 3 (passing them now raises `TypeError: Unknown option`). Use the new `C2C__SENTRY__DATA_COLLECTION` setting (JSON object) instead: `{"frame_context_lines": 0}` replaces `include_source_context=false`, `{"stack_frame_variables": false}` replaces `include_local_variables=false`, and it also replaces `send_default_pii` and `event_scrubber`, see the [Sentry SDK 3 migration guide](https://docs.sentry.io/platforms/python/migration/2.x-to-3.x). Note that the Sentry SDK 3 defaults match the previous c2casgiutils defaults (source context and local variables are collected).
 
 ## [0.13.1] - 2026-07-23
 

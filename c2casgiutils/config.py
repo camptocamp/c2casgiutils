@@ -5,7 +5,7 @@ import os
 import re
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Any, Literal, cast
+from typing import Annotated, Any, Literal, NotRequired, TypedDict, cast
 
 import yaml
 from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
@@ -104,6 +104,62 @@ IntList = Annotated[list[int], NoDecode, BeforeValidator(parse_comma_separated_i
 FloatList = Annotated[list[float], NoDecode, BeforeValidator(parse_comma_separated_float_list)]
 
 
+class SentryKeyValueCollectionBehaviour(TypedDict):
+    """How a category of key/value data is collected by Sentry."""
+
+    mode: Literal["off", "denylist", "allowlist"]
+    terms: NotRequired[list[str]]
+
+
+class SentryHttpHeadersCollection(TypedDict, total=False):
+    """How the HTTP request headers are collected by Sentry."""
+
+    request: SentryKeyValueCollectionBehaviour
+
+
+class SentryGraphQLCollection(TypedDict, total=False):
+    """How the GraphQL data is collected by Sentry."""
+
+    document: bool
+    variables: bool
+
+
+class SentryGenAICollection(TypedDict, total=False):
+    """How the generative AI data is collected by Sentry."""
+
+    inputs: bool
+    outputs: bool
+
+
+class SentryMCPCollection(TypedDict, total=False):
+    """How the MCP tool calls data is collected by Sentry."""
+
+    inputs: bool
+    outputs: bool
+
+
+class SentryDataCollection(TypedDict, total=False):
+    """
+    Fine-grained control over the data collected by Sentry.
+
+    Mirrors the `data_collection` option of the Sentry SDK 3.x, see also:
+    https://docs.sentry.io/platforms/python/configuration/options/#data_collection
+    """
+
+    user_info: bool
+    cookies: SentryKeyValueCollectionBehaviour
+    http_headers: SentryHttpHeadersCollection
+    http_bodies: list[str]
+    url_query_params: SentryKeyValueCollectionBehaviour
+    graphql: SentryGraphQLCollection
+    gen_ai: SentryGenAICollection
+    mcp: SentryMCPCollection
+    database_query_data: bool
+    queues: bool
+    stack_frame_variables: bool | SentryKeyValueCollectionBehaviour
+    frame_context_lines: int
+
+
 class Sentry(BaseModel):
     """
     Sentry configuration.
@@ -120,12 +176,18 @@ class Sentry(BaseModel):
     ignore_errors: Annotated[StringList, Field(description="List of exception class names to ignore")] = []
     max_breadcrumbs: Annotated[int, Field(description="Maximum number of breadcrumbs to capture")] = 100
     attach_stacktrace: Annotated[bool, Field(description="Attach stack trace to all messages")] = False
-    send_default_pii: Annotated[bool | None, Field(description="Send default PII")] = None
-    event_scrubber: Annotated[str | None, Field(description="Event scrubber for sensitive information")] = (
-        None
-    )
-    include_source_context: Annotated[bool, Field(description="Include source context in events")] = True
-    include_local_variables: Annotated[bool, Field(description="Include local variables in events")] = True
+    data_collection: Annotated[
+        SentryDataCollection | None,
+        Field(
+            description=(
+                "Fine-grained control over the data collected by Sentry, as a JSON object, e.g. "
+                "'{\"frame_context_lines\": 0}' to disable the source context, or "
+                "'{\"stack_frame_variables\": false}' to not include the local variables. "
+                "This replaces the `send_default_pii`, `event_scrubber`, `include_source_context` and "
+                "`include_local_variables` options removed in the Sentry SDK 3.x."
+            ),
+        ),
+    ] = None
     add_full_stack: Annotated[bool, Field(description="Add full stack trace to events")] = False
     max_stack_frames: Annotated[int, Field(description="Maximum number of stack frames to capture")] = 100
     server_name: Annotated[str | None, Field(description="Server name for Sentry events")] = None
