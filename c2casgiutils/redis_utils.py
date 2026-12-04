@@ -48,7 +48,7 @@ def _init() -> None:
             message = "REDIS__SERVICENAME must be set when using Redis sentinels"
             raise ValueError(message)
         sentinels_str = [item.split(":") for item in sentinels.split(",")]
-        _sentinel = redis.asyncio.sentinel.Sentinel(  # type: ignore[no-untyped-call]
+        _sentinel = redis.asyncio.sentinel.Sentinel(
             [(e[0], int(e[1])) for e in sentinels_str],
             decode_responses=True,
             db=db,
