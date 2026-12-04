@@ -36,7 +36,7 @@ anyio = "4.15.1"
 pyyaml = "6.0.3"
 sqlalchemy = { version = "2.1.6", optional = true }
 alembic = { version = "1.20.1", optional = true }
-sentry-sdk = {version = "2.73.0", extras = ["fastapi"], optional = true}
+sentry-sdk = {version = "3.0.2", extras = ["fastapi"], optional = true}
 
 [tool.poetry.extras]
 fastapi = ["fastapi"]
@@ -79,6 +79,7 @@ asyncio_mode = "strict"
 
 [tool.tweak-poetry-dependencies-versions]
 default = "present"
+sentry-sdk = "major"
 
 [project]
 classifiers = [
@@ -123,8 +124,8 @@ fastapi = ["fastapi[standard]"]
 sqlalchemy = ["sqlalchemy"]
 alembic = ["alembic", "sqlalchemy"]
 prometheus = ["prometheus-fastapi-instrumentator"]
-sentry = ["sentry-sdk[fastapi]"]
-all = ["fastapi[standard]", "alembic", "sqlalchemy", "prometheus-fastapi-instrumentator", "sentry-sdk[fastapi]"]
+sentry = ["sentry-sdk[fastapi]<4,>=3"]
+all = ["fastapi[standard]", "alembic", "sqlalchemy", "prometheus-fastapi-instrumentator", "sentry-sdk[fastapi]<4,>=3"]
 
 [build-system]
 requires = [
