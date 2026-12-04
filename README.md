@@ -605,9 +605,9 @@ class Settings(BaseSettings):
 
     timeout: Annotated[Duration, Field(description="Request timeout")] = parse_duration("30s")
     log_max_size: Annotated[SiUnit, Field(description="Max size of a log file")] = parse_si_unit("10M")
-    node_max_old_space_size: Annotated[
-        SiUnitInt, Field(description="Node.js --max-old-space-size")
-    ] = parse_si_unit_int("3G")
+    node_max_old_space_size: Annotated[SiUnitInt, Field(description="Node.js --max-old-space-size")] = (
+        parse_si_unit_int("3G")
+    )
     template_dir: Annotated[Path, Field(description="Templates directory")] = parse_path("/app/templates")
     modules: Annotated[StringList, Field(description="Enabled modules")] = []
     priorities: Annotated[IntList, Field(description="Queue priorities")] = []
