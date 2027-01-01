@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2025-2026, Camptocamp SA
+# Copyright (c) 2025-2027, Camptocamp SA
 import json
 import logging
 import os

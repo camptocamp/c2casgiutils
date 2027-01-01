@@ -25,10 +25,10 @@ include = "fastapi_app"
 
 [tool.poetry.dependencies]
 python = ">=3.11,<4"
-fastapi = {version = "0.165.0", extras = ["standard"]}
-python-multipart = "0.0.34"
-prometheus-fastapi-instrumentator = "8.1.0"
-sentry-sdk = {version = "3.0.1", extras = ["fastapi"]}
+fastapi = {version = "0.168.4", extras = ["standard"]}
+python-multipart = "0.0.37"
+prometheus-fastapi-instrumentator = "8.1.1"
+sentry-sdk = {version = "3.1.0", extras = ["fastapi"]}
 
 [tool.poetry.group.dev.dependencies]
 prospector = { version = "1.20.1", extras = ["with_mypy", "with_bandit", "with_pyroma", "with_ruff"] }
