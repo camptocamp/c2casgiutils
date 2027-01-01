@@ -158,7 +158,7 @@ class ForwardedHeadersMiddleware:
             return
 
         if self.headers_type not in ("forwarded", "x-forwarded"):
-            if self.headers_type != "none":  # type: ignore[comparison-overlap]
+            if self.headers_type != "none":
                 _LOGGER.warning(
                     "Invalid headers_type '%s' for ForwardedHeadersMiddleware; expected 'forwarded', 'x-forwarded', or 'none'. No headers will be processed.",
                     self.headers_type,
