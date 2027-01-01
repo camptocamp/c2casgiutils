@@ -1,4 +1,4 @@
-# Copyright (c) 2025-2026, Camptocamp SA
+# Copyright (c) 2025-2027, Camptocamp SA
 from typing import Generic, TypeVar
 
 from pydantic import BaseModel

@@ -1,4 +1,4 @@
-# Copyright (c) 2025-2026, Camptocamp SA
+# Copyright (c) 2025-2027, Camptocamp SA
 import importlib.metadata
 import logging
 from pathlib import Path
