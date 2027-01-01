@@ -24,7 +24,7 @@ version = "0.0.0"
 
 [tool.poetry.dependencies]
 python = ">=3.11,<4.0"
-fastapi = {extras = ["standard"], version = "0.168.4", optional=true}
+fastapi = {extras = ["standard"], version = "0.168.5", optional=true}
 pydantic-settings = "2.16.4"
 aiofile = "3.14.0"
 prometheus-client = "0.27.0"
